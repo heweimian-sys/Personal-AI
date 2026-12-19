@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>郭涛 · 个人简历与作品集</title>
+  <meta name="description" content="郭涛的交互式个人简历与作品集：电商运营 / 游戏运营 / 数据运营。上海立信会计金融学院金融学本科，现居杭州可立即到岗。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    :root {
+      --surface: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.88);
+      --ink: #111827;
+      --ink-soft: #4b5563;
+      --ink-muted: #6b7280;
+      --line: rgba(17, 24, 39, 0.1);
+      --c1: #f4f8f6;
+      --c2: #e2efe9;
+      --accent: #0f6b4e;
+      --accent-soft: #e3f4ed;
+      --sb: 0px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--c2); color: var(--ink);
+      font-family: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 16px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      touch-action: none; user-select: none;
+    }
+
+    button { font-family: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    /* 清爽建筑感浅色背景 + 洪水圆切换层 + 极细工程网格 */
+    .bg-layer { position: fixed; inset: 0; pointer-events: none; }
+    #bgBase { z-index: 0; background: radial-gradient(115% 115% at 15% 8%, var(--c1) 0%, var(--c2) 85%); }
+    #bgFlood { z-index: 1; clip-path: circle(0px at 80% 70%); }
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(17, 24, 39, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 24, 39, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* 主舞台（设计基准 1344×752） */
+    .stage {
+      position: fixed; left: 0; top: 0; width: 1344px; height: 752px;
+      transform-origin: 0 0; z-index: 10;
+    }
+    .art-group {
+      position: absolute; left: 0; top: 0; width: 1344px; height: 752px;
+      transform-origin: 0 0; pointer-events: none;
+    }
+    .p-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+    .f-layer { position: relative; width: 100%; height: 100%; }
+
+    /* 优雅同心几何光环（替代原本泼墨飞溅，保留扩张圆动效） */
+    .halo-wrap {
+      position: absolute; left: 160px; top: 90px; width: 860px; height: 580px;
+      transform-origin: 90% 82%;
+    }
+    .halo-svg { width: 100%; height: 100%; display: block; }
+
+    /* 主标题：端正、清晰、现代衬线 + 无衬线混排，零倾斜遮挡 */
+    .headline-pos { position: absolute; left: 56px; top: 122px; transform-origin: 0 0; pointer-events: auto; z-index: 4; }
+    .headline {
+      margin: 0;
+      font-family: "Noto Serif SC", "Songti SC", "PingFang SC", serif;
+      font-weight: 900;
+      font-size: 86px; line-height: 1.08; letter-spacing: -0.02em;
+      color: var(--ink); white-space: nowrap;
+    }
+    .hl-line {
+      display: block; overflow: hidden;
+      padding: 0.06em 0.08em 0.06em 0;
+      margin: -0.06em -0.08em -0.06em 0;
+    }
+    .hl-line.accent-line { color: var(--accent); }
+    .hl-ch { display: inline-block; transform-origin: 50% 85%; cursor: default; will-change: transform; }
+
+    /* 8 枚清爽玻璃质感数据芯片（可点击查看单项证据） */
+    .token-slot {
+      position: absolute; will-change: transform, opacity; pointer-events: auto; z-index: 6;
+    }
+    .token-btn {
+      width: 100%; height: 100%;
+      border: 1px solid rgba(17, 24, 39, 0.1);
+      border-radius: 999px;
+      padding: 0 16px;
+      display: flex; flex-direction: row; align-items: center; justify-content: center;
+      gap: 8px; text-align: left; font-weight: 700; color: var(--ink);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 22px rgba(17, 24, 39, 0.07), 0 1px 2px rgba(17, 24, 39, 0.05);
+      transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+    }
+    .token-btn.circle {
+      border-radius: 22px; flex-direction: column; gap: 2px; padding: 8px; text-align: center;
+    }
+    .token-btn.dark {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
+    }
+    .token-btn:hover {
+      transform: translateY(-3px) scale(1.06);
+      box-shadow: 0 14px 28px rgba(17, 24, 39, 0.13);
+      border-color: var(--accent);
+    }
+    .token-btn strong { font-size: 13.5px; line-height: 1.2; font-weight: 800; }
+    .token-btn span { font-size: 11px; opacity: 0.72; line-height: 1.15; }
+    .token-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0;
+    }
+    .token-btn.dark .token-dot { background: #ffffff; }
+
+    /* 作品集预览小卡（清爽现代卡片） */
+    .artifact-slot {
+      position: absolute; left: 654px; top: 88px; width: 266px; height: 204px;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: auto; z-index: 7;
+    }
+    .artifact-card {
+      width: 258px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px;
+      box-shadow: 0 16px 38px rgba(17, 24, 39, 0.08);
+      text-align: left;
+      transition: transform 0.2s cubic-bezier(0.2, 1.3, 0.4, 1), border-color 0.2s ease;
+    }
+    .artifact-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .art-kicker {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px;
+    }
+    .art-title { font-size: 15.5px; font-weight: 800; margin: 0 0 10px; line-height: 1.3; color: var(--ink); }
+    .art-bars {
+      display: flex; align-items: flex-end; gap: 6px; height: 42px;
+      padding: 6px 8px; border-radius: 10px; background: var(--c1); margin-bottom: 9px;
+    }
+    .art-bar { flex: 1; border-radius: 4px 4px 2px 2px; background: var(--ink); opacity: 0.16; }
+    .art-bar.hi { background: var(--accent); opacity: 1; }
+    .art-foot { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; color: var(--ink-soft); }
+
+    /* 现代陶瓷质感圆环底座 + 作品集转盘（保留点击弹跳交互与旋转切换逻辑） */
+    .hub-base { position: absolute; left: 716px; top: 386px; width: 300px; height: 300px; pointer-events: auto; }
+    .hub-base-ring {
+      width: 290px; height: 290px; border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff 0%, #eef2f5 100%);
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      padding: 16px;
+      box-shadow: 0 20px 44px rgba(17, 24, 39, 0.09);
+    }
+    .hub-cavity {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, var(--c1) 0%, var(--c2) 95%);
+      border: 1px dashed rgba(17, 24, 39, 0.14);
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      padding: 28px; gap: 8px; overflow: hidden;
+    }
+    .mini-disc-in {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.07);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: var(--ink);
+    }
+
+    .hub-dial {
+      position: absolute; left: 826px; top: 392px; width: 420px; height: 420px;
+      pointer-events: auto; cursor: pointer; transform-origin: center center;
+    }
+    .dial-outer {
+      width: 100%; height: 100%; border-radius: 50%; padding: 14px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid rgba(17, 24, 39, 0.1);
+      box-shadow: 0 24px 56px rgba(17, 24, 39, 0.12), inset 0 2px 6px #ffffff;
+    }
+    .dial-face {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #ffffff 0%, var(--c1) 60%, var(--c2) 100%);
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 30px; position: relative;
+    }
+    .dial-face::after {
+      content: ""; position: absolute; inset: 12px; border-radius: 50%;
+      border: 1px dashed rgba(17, 24, 39, 0.14); pointer-events: none;
+    }
+    .dial-portrait {
+      width: 100px; height: 100px; border-radius: 50%; overflow: hidden;
+      border: 3px solid #ffffff; box-shadow: 0 10px 24px rgba(17, 24, 39, 0.12);
+      margin-bottom: 12px; background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dial-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .dial-monogram {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--accent); color: #ffffff;
+    }
+    .dial-monogram span { font-family: "Noto Serif SC", serif; font-size: 34px; font-weight: 900; line-height: 1; }
+    .dial-monogram small { font-size: 9px; letter-spacing: 0.16em; opacity: 0.85; margin-top: 4px; }
+    .dial-name { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 32px; line-height: 1.1; color: var(--ink); }
+    .dial-sub { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.06em; }
+    .dial-badge {
+      margin-top: 12px; padding: 6px 16px; border-radius: 99px;
+      background: var(--ink); font-size: 12px; font-weight: 700; color: #ffffff;
+      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.14);
+    }
+
+    /* 干净的圆形数据印章（替代锯齿深棕贴纸） */
+    .metric-stamp {
+      position: absolute; left: 1084px; top: 328px; width: 96px; height: 96px;
+      border-radius: 50%; background: var(--accent); color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 12px 26px rgba(17, 24, 39, 0.16);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; pointer-events: auto;
+    }
+    .metric-stamp strong { font-size: 19px; font-weight: 800; line-height: 1.1; }
+    .metric-stamp span { font-size: 11px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+
+    /* ================== 固定 UI 层 ================== */
+    .logo {
+      position: absolute; left: 56px; top: 20px;
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 20px; color: var(--ink);
+    }
+    .logo-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--accent); color: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: "Noto Serif SC", serif; font-size: 16px; font-weight: 900;
+    }
+    .logo small { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+
+    .track-switch {
+      position: absolute; left: 280px; top: 18px;
+      display: inline-flex; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 99px; padding: 3px; gap: 2px;
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);
+    }
+    .track-btn {
+      border: none; background: transparent; padding: 6px 14px; border-radius: 99px;
+      font-size: 13px; font-weight: 700; color: var(--ink-soft);
+      transition: all 0.16s ease;
+    }
+    .track-btn.active { background: var(--accent); color: #ffffff; }
+
+    .nav {
+      position: absolute; left: 620px; top: 26px;
+      display: flex; gap: 28px; font-size: 14.5px; font-weight: 700; color: var(--ink-soft);
+    }
+    .nav button { position: relative; background: none; border: none; padding: 0 0 8px; font-weight: 700; font-size: 14.5px; }
+    .nav button:hover, .nav button.active { color: var(--ink); }
+    .nav button::after {
+      content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px;
+      background: var(--accent); transform: scaleX(0); transition: transform 0.2s ease;
+    }
+    .nav button:hover::after, .nav button.active::after { transform: scaleX(1); }
+
+    .my-bag {
+      position: absolute; right: 78px; top: 18px; height: 42px; padding: 0 12px 0 16px;
+      border-radius: 99px; border: 1px solid var(--line); background: var(--surface);
+      display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.06);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .my-bag:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .bag-count {
+      min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px;
+      background: var(--accent); color: #ffffff; font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .label-row {
+      position: absolute; left: 56px; top: 84px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent);
+    }
+    .label-rule { width: 24px; height: 1.5px; background: var(--accent); opacity: 0.5; }
+
+    /* 左下简介卡：清爽白底 + 易读大字号 */
+    .desc-box {
+      position: absolute; left: 56px; bottom: 96px; width: 478px;
+      background: var(--surface-soft); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.06); z-index: 8;
+    }
+    .desc-text { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.58; color: var(--ink); }
+    .desc-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+      background: none; border: none; padding: 0; font-size: 13.5px; font-weight: 700;
+      color: var(--accent);
+    }
+    .desc-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    .controls { position: absolute; left: 56px; bottom: 26px; display: flex; gap: 10px; align-items: center; z-index: 8; }
+    .pill-btn {
+      height: 46px; padding: 0 20px; border-radius: 99px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font-size: 14.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 9px;
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06);
+      transition: all 0.18s ease;
+    }
+    .pill-btn:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent); }
+    .pill-btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .pill-btn.primary:hover { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .pill-div { width: 1px; height: 14px; background: currentColor; opacity: 0.35; }
+
+    /* 右侧章节选择器 */
+    .arrow-btn {
+      position: absolute; right: 48px; width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.05);
+    }
+    .arrow-btn:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    #btnPrev { top: 168px; }
+    #btnNext { top: 584px; }
+
+    .selector {
+      position: absolute; right: 32px; top: 222px; width: 70px;
+      display: flex; flex-direction: column; gap: 10px; align-items: center;
+    }
+    .sel-btn {
+      position: relative; width: 56px; height: 56px; border-radius: 50%;
+      border: 2px solid #ffffff; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: var(--ink);
+      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.08);
+      transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.1, 1), border-color 0.2s ease;
+    }
+    .sel-btn:hover { transform: scale(1.1); }
+    .sel-btn.active { transform: scale(1.16); border-color: var(--accent); }
+    .sel-btn::before {
+      content: ""; position: absolute; left: -12px; top: 50%; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--accent);
+      transform: translateY(-50%) scale(0); transition: transform 0.22s ease;
+    }
+    .sel-btn.active::before { transform: translateY(-50%) scale(1); }
+
+    /* 数据证据弹出卡片 & 抽屉弹窗 */
+    .token-pop-mask, .drawer-mask {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(17, 24, 39, 0.42); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 20px; touch-action: auto;
+    }
+    .token-pop-mask { z-index: 110; }
+    .token-pop-mask.open, .drawer-mask.open { display: flex; }
+
+    .token-pop {
+      width: min(490px, 100%); background: var(--surface); color: var(--ink);
+      border-radius: 20px; border: 1px solid var(--line);
+      box-shadow: 0 24px 60px rgba(17, 24, 39, 0.18); overflow: hidden; user-select: text;
+      animation: popIn 0.18s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+    .token-pop-head {
+      padding: 14px 20px; background: var(--c1); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .token-pop-head span { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+    .token-pop-body { padding: 20px; display: flex; flex-direction: column; gap: 13px; }
+    .token-pop-body h3 { margin: 0; font-size: 1.18rem; font-weight: 800; }
+    .token-pop-body p { margin: 0; font-size: 15px; line-height: 1.62; color: var(--ink-soft); }
+    .evidence-visual {
+      background: var(--c1); border-radius: 12px; padding: 13px 15px;
+      border: 1px solid var(--line); font-size: 14.5px;
+    }
+
+    .drawer-card {
+      width: min(820px, 100%); max-height: 88vh; background: #f9fafb; color: var(--ink);
+      border-radius: 22px; border: 1px solid var(--line);
+      box-shadow: 0 28px 70px rgba(17, 24, 39, 0.22);
+      overflow: hidden; display: flex; flex-direction: column; user-select: text;
+      animation: popIn 0.2s cubic-bezier(0.2, 1.2, 0.4, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .drawer-head {
+      padding: 18px 24px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); background: var(--surface);
+    }
+    .drawer-head h2 { margin: 0; font-size: 1.18rem; font-weight: 800; }
+    .close-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--surface); font-size: 18px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .close-btn:hover { background: var(--ink); color: #ffffff; }
+    .drawer-body { padding: 22px 24px 28px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; font-size: 15px; }
+    .panel {
+      background: var(--surface); border-radius: 14px; padding: 16px 18px;
+      border: 1px solid var(--line);
+    }
+    .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .panel-top h4 { margin: 0; font-size: 1rem; font-weight: 800; }
+    .seg { display: inline-flex; background: #f3f4f6; border-radius: 99px; padding: 3px; gap: 2px; }
+    .seg button { border: none; background: transparent; padding: 6px 13px; border-radius: 99px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+    .seg button.active { background: var(--ink); color: #ffffff; }
+    table.mini-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.mini-tbl th, table.mini-tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    tr.dup td { opacity: 0.48; text-decoration: line-through; }
+    tr.ok td { background: #ecfdf5; }
+    tr.warn td { background: #fef2f2; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .stat-mini { background: #f3f4f6; border-radius: 12px; padding: 12px; text-align: center; }
+    .stat-mini strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    .stat-mini span { font-size: 12.5px; color: var(--ink-soft); }
+    .skill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sk-tag { padding: 6px 12px; border-radius: 99px; background: #f3f4f6; border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+    .sk-tag.pro { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .sk-tag.good { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .badge-note {
+      display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px;
+      border-radius: 99px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+    }
+
+    .fly-chip {
+      position: fixed; z-index: 90; width: 48px; height: 48px; border-radius: 50%;
+      background: var(--accent); color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; pointer-events: none;
+      box-shadow: 0 10px 22px rgba(17, 24, 39, 0.2);
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(18px);
+      background: var(--ink); color: #ffffff; padding: 10px 20px; border-radius: 99px;
+      font-size: 14px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 手机端适配 */
+    html.m .nav, html.m .arrow-btn, html.m .desc-link { display: none; }
+    html.m .logo { left: 20px; top: 16px; font-size: 18px; }
+    html.m .logo small { display: none; }
+    html.m .track-switch { left: 20px; top: 54px; }
+    html.m .my-bag { right: 18px; top: 14px; height: 40px; padding: 0 10px 0 12px; font-size: 0; gap: 6px; }
+    html.m .label-row { left: 20px; top: 96px; font-size: 11px; gap: 8px; }
+    html.m .desc-box { left: 20px; right: 20px; width: auto; bottom: calc(146px + var(--sb)); padding: 12px 14px; }
+    html.m .desc-text { font-size: 14px; }
+    html.m .selector { flex-direction: row; top: auto; right: auto; left: 20px; bottom: calc(84px + var(--sb)); width: auto; gap: 8px; }
+    html.m .sel-btn { width: 46px; height: 46px; font-size: 10.5px; }
+    html.m .sel-btn::before { left: 50%; top: auto; bottom: -10px; transform: translateX(-50%) scale(0); }
+    html.m .sel-btn.active::before { transform: translateX(-50%) scale(1); }
+    html.m .controls { left: 20px; right: 20px; bottom: calc(20px + var(--sb)); }
+    html.m .controls .pill-btn { flex: 1; justify-content: center; padding: 0 12px; font-size: 13.5px; }
+    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="bgBase" class="bg-layer"></div>
+  <div id="bgFlood" class="bg-layer"></div>
+  <div class="grid-overlay"></div>
+
+  <main class="stage" id="stage">
+    <div class="art-group" id="artGroup">
+      <!-- 几何光环层 -->
+      <div class="p-layer" data-depth="5">
+        <div class="f-layer" data-float="splash">
+          <div class="halo-wrap" id="splashWrap">
+            <svg class="halo-svg" viewBox="0 0 860 580" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="620" cy="400" r="360" stroke="rgba(17,24,39,0.06)" stroke-width="1.5" />
+              <circle cx="620" cy="400" r="270" stroke="rgba(17,24,39,0.08)" stroke-width="1.5" stroke-dasharray="6 8" />
+              <circle cx="620" cy="400" r="460" fill="rgba(255,255,255,0.28)" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 作品集预览小卡 -->
+      <div class="p-layer" data-depth="14">
+        <div class="f-layer" data-float="fruit">
+          <div class="artifact-slot" id="fruitSlot">
+            <button class="artifact-card" type="button" onclick="openCurrentDemo()" id="artifactCard" title="点击打开完整案例演示"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 端正高对比度主标题 -->
+      <div class="p-layer" data-depth="-3">
+        <div class="headline-pos" id="headlinePos">
+          <h1 class="headline" id="headline"></h1>
+        </div>
+      </div>
+
+      <!-- 8 枚玻璃质感数据芯片 -->
+      <div id="tokensLayer" class="p-layer" data-depth="0"></div>
+
+      <!-- 圆环底座 -->
+      <div class="p-layer" data-depth="7">
+        <div class="hub-base" id="tinBody">
+          <div class="hub-base-ring"><div class="hub-cavity" id="tinCavity"></div></div>
+        </div>
+      </div>
+
+      <!-- 现代陶瓷转盘（点击弹跳数据芯片） -->
+      <div class="p-layer" data-depth="11">
+        <div class="hub-dial" id="tinLid" title="点击转盘，轻弹数据标签">
+          <div class="dial-outer">
+            <div class="dial-face">
+              <div class="dial-portrait">
+                <img src="assets/avatar.jpg" alt="郭涛证件照"
+                     onerror="this.style.display='none'; document.getElementById('lidSeal').style.display='flex';" />
+                <div id="lidSeal" class="dial-monogram" style="display:none;">
+                  <span>郭涛</span><small>PORTFOLIO</small>
+                </div>
+              </div>
+              <div class="dial-name">郭涛</div>
+              <div class="dial-sub" id="lidTrackSub">电商运营 · 作品集</div>
+              <div class="dial-badge" id="lidChapter">美团/点评花店代运营</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 干净圆形数据印章 -->
+      <div class="p-layer" data-depth="16">
+        <div class="f-layer" data-float="sticker">
+          <div class="metric-stamp" id="stickerWrap">
+            <strong id="stampTop">3城</strong>
+            <span id="stampBot">7家门店</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== UI 层 ================== -->
+    <a class="logo" href="#" onclick="goTo(0); return false;">
+      <span class="logo-mark">涛</span>
+      <span>郭涛 <small>个人简历与作品集</small></span>
+    </a>
+
+    <div class="track-switch" role="group" aria-label="目标岗位方向">
+      <button class="track-btn active" type="button" data-track="ecom" onclick="switchTrack('ecom', this)">电商运营</button>
+      <button class="track-btn" type="button" data-track="game" onclick="switchTrack('game', this)">游戏运营</button>
+      <button class="track-btn" type="button" data-track="data" onclick="switchTrack('data', this)">数据运营</button>
+    </div>
+
+    <nav class="nav" aria-label="主导航">
+      <button class="active" type="button" data-nav="cases" onclick="goTo(0)">核心经历</button>
+      <button type="button" data-nav="overview" onclick="openDrawer('overview')">一页简历总览</button>
+      <button type="button" data-nav="hire" onclick="goTo(4)">联系与PDF</button>
+    </nav>
+
+    <button class="my-bag" id="myBagBtn" type="button" onclick="openBag()" aria-label="查看面试清单">
+      <span>面试清单</span>
+      <span class="bag-count" id="bagCount">0</span>
+    </button>
+
+    <div class="label-row">
+      <span id="labelTag">电商代运营 · 2026.09—2026.12</span>
+      <span class="label-rule"></span>
+      <span id="counterText">01 / 05</span>
+    </div>
+
+    <div class="desc-box">
+      <p class="desc-text" id="descText"></p>
+      <button class="desc-link" type="button" onclick="openCurrentDemo()">
+        <span>点击上方数据芯片看单项证据，或点此展开完整演示</span>
+        <span>→</span>
+      </button>
+    </div>
+
+    <div class="controls">
+      <button class="pill-btn primary" type="button" onclick="openDrawer('overview')">一页简历总览 & PDF</button>
+      <button class="pill-btn" type="button" onclick="openCurrentDemo()"><span id="demoBtnLabel">打开交互演示</span></button>
+      <button class="pill-btn" id="addBagBtn" type="button" onclick="addToBag()">
+        <span>收藏亮点</span><span class="pill-div"></span><span>+1</span>
+      </button>
+    </div>
+
+    <button class="arrow-btn" id="btnPrev" type="button" aria-label="上一章" onclick="stepChapter(-1)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 15l-6-6-6 6"/></svg>
+    </button>
+    <div class="selector" id="selector"></div>
+    <button class="arrow-btn" id="btnNext" type="button" aria-label="下一章" onclick="stepChapter(1)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </main>
+
+  <!-- 单项数据证据卡 -->
+  <div class="token-pop-mask" id="tokenPopMask" onclick="if(event.target===this) closeTokenPop()">
+    <div class="token-pop" role="dialog" aria-modal="true">
+      <div class="token-pop-head">
+        <span id="tpKicker">数据证据</span>
+        <button class="close-btn" style="width:28px;height:28px;font-size:15px;" type="button" onclick="closeTokenPop()">×</button>
+      </div>
+      <div class="token-pop-body" id="tpBody"></div>
+    </div>
+  </div>
+
+  <!-- 一页简历总览 / 案例演示 / 面试清单抽屉 -->
+  <div class="drawer-mask" id="drawerMask" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer-card" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">案例演示</h2>
+        <button class="close-btn" type="button" onclick="closeDrawer()" aria-label="关闭">×</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const TRACKS = {
+      ecom: { label: '电商运营 · 作品集', startIdx: 0, pitch: '重点突出：美团/点评多门店上架、SKU 拆合、档期活动与 Excel 周报复盘。' },
+      game: { label: '游戏运营 · 作品集', startIdx: 1, pitch: '重点突出：折扣/免费版商业化方案、周末活动单日流水 +40%+、闲鱼 BUG 拦截。' },
+      data: { label: '数据运营 · 作品集', startIdx: 3, pitch: '重点突出：Excel 多门店多周次汇总去重、留存/ARPU 分析、SQL/Python 基础。' },
+    };
+    let currentTrack = 'ecom';
+
+    const CHAPTERS = [
+      {
+        id: 'flower',
+        selLabel: '花艺',
+        label: '电商代运营 · 2026.09—2026.12',
+        lines: ['花艺多门店', '店铺代运营'],
+        c1: '#f4f8f6', c2: '#e1efe9', accent: '#0f6b4e',
+        stamp: ['3城', '7家门店'],
+        lidChapter: '美团/点评花店代运营',
+        demoLabel: '打开数据清洗演示',
+        cavityBadges: ['3城', 'SKU', '去重', '满减', '申诉', '周报'],
+        artifact: {
+          kicker: '案例 01 · 规则与动作',
+          title: 'Excel 曝光去重与 SKU 拆合',
+          bars: [38, 52, 66, 48, 86, 100],
+          footL: '合肥 / 天津 / 珠海 7 店',
+          footR: '打开演示 →',
+        },
+        desc: '以代运营身份管理合肥、天津、珠海 7 家花店的美团/点评店铺：商品上架、SKU 拆合、档期满减、库存配送与 Excel 多周次去重复盘。',
+        tokens: [
+          { t: '去重规则', s: '曝光降序', dark: true, title: 'Excel 去重与筛选规则', detail: '规则：导出多门店多周次订单后，① 按曝光降序去重（避免重复统计曝光）；② 筛选夜间异常时段单；③ 将地推单与退款单归并统计，防止误判自然转化率。', metric: '工具：SUMPRODUCT / VLOOKUP / 数据透视表（耗时与错误率降幅待补充）' },
+          { t: 'SKU拆合', s: '防错价', dark: false, title: '同系列 SKU 拆分与合并', detail: '动作：大/小规格分开计价，避免门店实际花材与线上规格错位；同款异色合并统计，减少重复铺货并集中链接权重。', metric: '真实结果：减少重复铺货与错价（具体差错单量待确认）' },
+          { t: '3城7店', s: '管理规模', dark: false, title: '跨 3 城 7 家门店覆盖范围', detail: '包含合肥、天津、珠海跨 3 个城市的 7 家花艺门店（月订单量级与 GMV 数据待补充确认，不编造数字）。', metric: '规模：3 个城市 · 7 家门店' },
+          { t: '秋冬双旦', s: '满减', dark: false, title: '档期满减与套餐配置', detail: '动作：配置秋冬与双旦满减、折扣与花束套餐；活动前逐店核对可售库存与配送范围，缺货及时下架。', metric: '结果：降低无效订单与后续退款' },
+          { t: '夜间单', s: '归并', dark: true, title: '夜间单与地推退款归并', detail: '周报将夜间订单、地推单与退款单单独归并，精准定位高曝光不转化商品与退款异常门店。', metric: '产出：周报同步问题门店整改' },
+          { t: '平台申诉', s: '闭环', dark: false, title: '缺货/退款/差评申诉闭环', detail: '动作：缺货、退款、差评逐单定位原因，与门店确认责任后走平台申诉通道，并在周报中同步复盘。', metric: '链路：定位 → 门店核责 → 申诉' },
+          { t: '主图卖点', s: '优化', dark: false, title: '高曝光低点击商品迭代', detail: '筛选高曝光低点击商品，使用 PS 微调主图并重写标题与卖点，使线上信息与门店货品一致。', metric: '工具：PS 基础修图 + 后台诊断' },
+          { t: '全链路', s: '独立', dark: false, title: '单人跑通店铺全链路', detail: '从商品上架、活动报名、库存配送到数据复盘与平台申诉，全部独立执行。', metric: '角色：代运营全链路执行' },
+        ],
+      },
+      {
+        id: 'game',
+        selLabel: '游戏',
+        label: '手游商业化 · 2026.07—2026.09',
+        lines: ['周末限时活动', '单日流水 +40%'],
+        c1: '#faf8f2', c2: '#efe9d6', accent: '#b45309',
+        stamp: ['+40%+', '单日流水'],
+        lidChapter: '深圳尚米网络·游戏运营',
+        demoLabel: '打开福利模拟器',
+        cavityBadges: ['+40%', '0.1折', 'BUG', '2套', 'ARPU', '首发'],
+        artifact: {
+          kicker: '案例 02 · 真实战绩',
+          title: '周末限时活动流水 +40%+',
+          bars: [48, 52, 50, 55, 96, 100],
+          footL: '对比：活动周末 vs 其他运营日',
+          footR: '福利模拟器 →',
+        },
+        desc: '深圳尚米网络（2026.07—2026.09）：独立策划周末限时活动，活动期间周末单日流水较其他运营日高 40% 以上；输出 2 套商业化方案，闲鱼拦截无限代金券漏洞。',
+        tokens: [
+          { t: '+40%+', s: '口径说明', dark: true, title: '单日流水 +40%+ 统计口径与个人贡献', detail: '统计口径：活动期间「周末单日流水」对比同产品「其他常规运营日单日流水」提升 40% 以上（具体活动日期与绝对流水金额涉保密/待确认）。个人贡献：独立负责选题、规则制定、对接厂商配置到上线流水复盘。', metric: '真实结果：周末单日流水 +40%+' },
+          { t: '0.05/0.1折', s: '机制演示', dark: false, title: '折扣版与免费版商业化拆解', detail: '拆解 0.05折/0.1折付费节点，设计返点、限购梯度与代金券规则。注：弹窗中的模拟器仅为机制结构演示，非真实公司流水。', metric: '真实产出：2 套商业化优化方案' },
+          { t: '闲鱼线索', s: '拦BUG', dark: true, title: '新游上线当天拦截 BUG 刷券', detail: '动作：上线巡检时通过闲鱼发现卖家利用 BUG 刷取并售卖无限代金券的线索，第一时间同步厂商协调堵漏。', metric: '真实结果：减少付费资源损耗' },
+          { t: '漏发安抚', s: '公告', dark: false, title: '活动奖励漏发应急闭环', detail: '动作：核实影响范围并联动厂商制定补发方案，及时发布公告引导玩家正常游玩，控制负面反馈扩散。', metric: '结果：稳住玩家正常游玩秩序' },
+          { t: '日报周报', s: 'ARPU', dark: false, title: '核心经营指标日跟踪', detail: '使用 Excel（VLOOKUP、透视表）统计新增、活跃、流水、付费率、留存及 ARPU，对比版本前后波动。', metric: '产出：数据及竞品分析报告' },
+          { t: '首发协同', s: '全流程', dark: false, title: '接入、预约到首发协同', detail: '串联厂商、研发与市场，完成礼包码配置、开服排期、出包检测、上线监控与推荐资源位申请。', metric: '角色：跨部门推进上线' },
+          { t: '拆解文档', s: '×4+2+3', dark: false, title: '可现场展示的原始作品附件', detail: '产出 4 份游戏版本拆解表、2 份体验报告、3 张流程脑图及 1 份《0.1折与免费版运营流程》。', metric: '附件：面试可现场打开展示' },
+          { t: '3000h+', s: '玩家视角', dark: false, title: '多品类 3000+ 小时游戏经验', detail: 'MOBA、卡牌放置、SLG、SIM 等品类深度体验 3-7 年，曾发新手攻略，熟悉付费与活动设计。', metric: '积累：3000h+ 跨品类体验' },
+        ],
+      },
+      {
+        id: 'club',
+        selLabel: '社团',
+        label: '振鹭传统文化社 · 2023.12—2025.06（待确认）',
+        lines: ['振鹭社长', '粉丝增长 +40%'],
+        c1: '#f6f5fa', c2: '#e6e3f4', accent: '#4338ca',
+        stamp: ['110%', '招新达成'],
+        lidChapter: '振鹭传统文化社·社长',
+        demoLabel: '打开增长闭环预览',
+        cavityBadges: ['50+', '+30%', '110%', '6期', '800+', '+40%'],
+        artifact: {
+          kicker: '案例 03 · 增长结果',
+          title: '50+ 问卷驱动招新与内容转化',
+          bars: [35, 45, 65, 78, 92, 100],
+          footL: '招新 +30% · 粉丝 +40%',
+          footR: '增长闭环 →',
+        },
+        desc: '振鹭传统文化社社长（任期截至 2025.06，起始月份待你确认）：50+ 有效问卷重塑汉服体验宣发，招新同比 +30%（完成率 110%）；公众号 6 期单篇 800+、粉丝 +40%。',
+        tokens: [
+          { t: '50+问卷', s: '调研', dark: false, title: '50+ 份有效用户问卷调研', detail: '招新前通过问卷确认同学最期待「汉服体验」而非纯讲座，据此调整宣发与现场互动。', metric: '样本：50+ 份有效问卷' },
+          { t: '+30%', s: '招新同比', dark: true, title: '招新同比 +30%（完成率 110%）', detail: '动作：优化招新宣发卖点与现场试穿体验；结果：新成员同比增长 30%，完成率达 110%。', metric: '真实结果：完成率 110%' },
+          { t: '3场活动', s: '200+人', dark: false, title: '统筹落地 3 场线下活动', detail: '负责场地、物料与团队分工，3 场活动累计参与 200+ 人次。', metric: '规模：200+ 人次参与' },
+          { t: '公众号', s: '6期', dark: true, title: '独立运营公众号 6 期推文', detail: '独立完成选题、文案、秀米排版与配图共 6 期推送，单篇最高阅读 800+，粉丝增长 40%。', metric: '真实结果：单篇 800+ / 粉+40%' },
+          { t: '秀米PS', s: '出图', dark: false, title: '内容排版与视觉能力沉淀', detail: '熟练使用秀米、Canva 与 PS，后期直接复用到电商店铺主图与详情优化。', metric: '工具：秀米 / PS / Canva' },
+          { t: '自媒体', s: '实操', dark: false, title: '小红书与 AIGC 内容实践', detail: '运营过小红书贴图号与「班味很重」账号，具备 AIGC 图文与短视频实操经验。', metric: '拓展：AIGC 图文/短视频' },
+          { t: '任期核对', s: '待确认', dark: false, title: '社团任期起始月份确认', detail: '素材库写 2023.06—2025.06，游戏版 PDF 写 2023.12—2025.06（非 2026.06），待你确认后统一。', metric: '状态：待确认起始月份' },
+          { t: '跨主体', s: '协同', dark: false, title: '校内外活动资源协调', detail: '从调研、策划、宣发到落地复盘，独立统筹社团跨年级执行团队。', metric: '能力：活动统筹与落地' },
+        ],
+      },
+      {
+        id: 'project',
+        selLabel: '数据',
+        label: '项目与工具 · 2025.03—2025.06',
+        lines: ['国赛复赛项目', '与数据工具'],
+        c1: '#f3f7fb', c2: '#e0eaf5', accent: '#1d4ed8',
+        stamp: ['国赛', '复赛晋级'],
+        lidChapter: 'FlashFund & 数据技能',
+        demoLabel: '打开调研轴与SOP',
+        cavityBadges: ['Excel', 'SQL', 'Py', '5家', '10页', 'SOP'],
+        artifact: {
+          kicker: '案例 04 · 项目与工具',
+          title: 'FlashFund 供应链金融平台',
+          bars: [40, 62, 74, 88, 95, 100],
+          footL: '5家访谈 · 10页报告 · 复赛',
+          footR: '调研轴&SOP →',
+        },
+        desc: 'FlashFund 智能供应链金融平台第一负责人：访谈 5 家企业财务、写 10 页报告、对比 3 平台并晋级国赛复赛；熟练 Excel，掌握 SQL/Python 基础。',
+        tokens: [
+          { t: 'Excel', s: '熟练', dark: true, title: 'Excel 多表汇总与透视分析', detail: '熟练使用 SUMPRODUCT、VLOOKUP 与数据透视表，支撑多门店周报去重与游戏日报监控。', metric: '等级：熟练（日常高频）' },
+          { t: 'SQL', s: '掌握', dark: false, title: 'SQL 基础数据查询', detail: '掌握基础 SELECT / 条件筛选 / 分组聚合，可做日常取数并配合 Excel 分析。', metric: '等级：掌握' },
+          { t: 'Python', s: '掌握', dark: false, title: 'Python 基础数据脚本', detail: '可用基础脚本完成简单数据清洗与重复表格整理。', metric: '等级：掌握' },
+          { t: '5家访谈', s: '调研', dark: false, title: '实地访谈 5 家企业财务负责人', detail: '作为第一负责人深入一线调研小微制造商融资痛点，形成一手证据。', metric: '动作：5 家企业实地访谈' },
+          { t: '10页报告', s: '产出', dark: true, title: '独立撰写 10 页调研报告', detail: '整理访谈纪要、市场分析与 3 个同类平台产品及费率横向对比。', metric: '产出：10 页报告 + 3 平台对比' },
+          { t: '国赛复赛', s: '成绩', dark: false, title: '中国国际大学生创新大赛复赛', detail: '建立周进度同步机制，带跨专业团队完成答辩，通过校级初选进入复赛。', metric: '真实结果：晋级国赛复赛' },
+          { t: 'PS+AI', s: '熟练', dark: false, title: 'PS 修图与 AI 提示词提效', detail: '独立产出商品主图、详情配图与文案，提升日常运营执行效率。', metric: '等级：熟练' },
+          { t: '四步SOP', s: '方法论', dark: false, title: '自研「四步改简历 SOP」', detail: 'JD 能力拆解 → STAR 采访补信息 → 真实压行改写 → 招聘方视角检查。', metric: '能力：结构化复盘沉淀' },
+        ],
+      },
+      {
+        id: 'hire',
+        selLabel: '联系',
+        label: '基本信息与求职意向 · 杭州',
+        lines: ['现居杭州', '可立即到岗'],
+        c1: '#f7f8fa', c2: '#e7ebf2', accent: '#111827',
+        stamp: ['杭州', '可立即到岗'],
+        lidChapter: '郭涛 · 基本信息与PDF',
+        demoLabel: '一页简历总览 & PDF',
+        cavityBadges: ['杭州', '22岁', '金融', '双休', '社保', '可到岗'],
+        artifact: {
+          kicker: '求职名片 · 杭州',
+          title: '18636381443 · 可立即到岗',
+          bars: [70, 80, 90, 95, 100, 100],
+          footL: '上海立信会计金融学院',
+          footR: '总览与PDF →',
+        },
+        desc: '郭涛 · 22岁 · 上海立信会计金融学院金融学本科（2022.09—2026.06/07）。现居杭州，双休五险一金，可立即到岗，欢迎直接点「一页简历总览」。',
+        tokens: [
+          { t: '1863638', s: '1443', dark: true, title: '联系电话：18636381443', detail: '点击下方按钮可直接一键复制手机号，欢迎随时沟通面试。', metric: '手机：18636381443' },
+          { t: '163邮箱', s: '复制', dark: false, title: '邮箱：18636381443@163.com', detail: '可用于发送面试邀约或笔试通知。', metric: '邮箱：18636381443@163.com' },
+          { t: '立信本科', s: '金融学', dark: false, title: '上海立信会计金融学院', detail: '金融学全日制本科（2022.09—2026.06/07），主修统计学、计量经济学、数据分析。', metric: '学历：全日制本科' },
+          { t: '计算机', s: '二级', dark: false, title: '计算机二级 & 英语读写良好', detail: '具备扎实的办公软件与基础编程能力，可读英文资料与产品文档。', metric: '证书：计算机二级' },
+          { t: '杭州', s: '可到岗', dark: true, title: '现居杭州 · 可立即到岗', detail: '身在杭州本地，可配合线下或线上面试，录用后可快速到岗。', metric: '状态：可立即到岗' },
+          { t: '双休', s: '五险一金', dark: false, title: '基础求职诉求', detail: '期望工作地杭州，双休，按规定缴纳五险一金（薪资待确认，当前不写死）。', metric: '诉求：双休 · 五险一金' },
+          { t: '作品附件', s: '可展示', dark: false, title: '面试可携原始产出文件', detail: '含游戏版本拆解表 ×4、体验报告 ×2、运营脑图 ×3、公众号推文 ×6、四步 SOP。', metric: '附件：完整文档可现场展示' },
+          { t: 'PDF简历', s: '下载', dark: false, title: '简历 PDF 下载入口', detail: '将最终确认的 PDF 放至 assets/resume.pdf 后即可点击直链下载。', metric: '入口：一页简历总览内直达' },
+        ],
+      },
+    ];
+
+    const TOKEN_POS = [
+      [538, 286, 118, 48, false],
+      [660, 320, 88, 76, true],
+      [444, 372, 114, 48, false],
+      [576, 368, 112, 48, false],
+      [348, 442, 116, 48, false],
+      [482, 456, 118, 48, false],
+      [612, 456, 86, 76, true],
+      [564, 556, 118, 48, false],
+    ];
+    const MOUTH = { x: 800, y: 500 };
+
+    let cur = 0, isBusy = false, bag = [];
+    let stageScale = 1, artScale = 1, artX = 0, artY = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const stage = document.getElementById('stage');
+    const artGroup = document.getElementById('artGroup');
+    const tokensLayer = document.getElementById('tokensLayer');
+    const selectorEl = document.getElementById('selector');
+    const tinLid = document.getElementById('tinLid');
+    const bgBase = document.getElementById('bgBase');
+    const bgFlood = document.getElementById('bgFlood');
+
+    selectorEl.innerHTML = CHAPTERS.map((ch, i) => `
+      <button class="sel-btn ${i === 0 ? 'active' : ''}" type="button" aria-label="${ch.lidChapter}"
+        style="background: radial-gradient(circle at 30% 28%, #ffffff 0%, ${ch.c1} 45%, ${ch.c2} 100%);"
+        onclick="goTo(${i})">${ch.selLabel}</button>
+    `).join('');
+
+    function switchTrack(trackKey, btn) {
+      currentTrack = trackKey;
+      document.querySelectorAll('.track-btn').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('lidTrackSub').textContent = TRACKS[trackKey].label;
+      showToast(TRACKS[trackKey].pitch);
+      goTo(TRACKS[trackKey].startIdx);
+    }
+
+    function layout() {
+      const W = window.innerWidth, H = window.innerHeight;
+      const isMobile = W / H < 0.8 || W < 560;
+      document.documentElement.classList.toggle('m', isMobile);
+
+      if (!isMobile) {
+        const Wd = Math.max(900, (752 * W) / H);
+        stageScale = Math.min(H / 752, W / Wd);
+        const Ws = Math.min(W / stageScale, 1560), Hs = H / stageScale;
+        stage.style.width = Ws + 'px'; stage.style.height = Hs + 'px';
+        stage.style.transform = `translate(${(W - Ws * stageScale) / 2}px, 0px) scale(${stageScale})`;
+
+        artScale = Math.min(1, (Ws - 527) / 592);
+        artX = Ws - 81 - 1263 * artScale; artY = Hs - 752 * artScale;
+        artGroup.style.transform = `translate(${artX}px, ${artY}px) scale(${artScale})`;
+
+        const hl = document.getElementById('headlinePos');
+        hl.style.left = (56 - artX) / artScale + 'px';
+        hl.style.top = (124 - artY) / artScale + 'px';
+        document.getElementById('headline').style.fontSize = 84 / artScale + 'px';
+      } else {
+        const Dw = Math.max(430, (760 * W) / H);
+        stageScale = W / Dw; const Hs = H / stageScale;
+        stage.style.width = Dw + 'px'; stage.style.height = Hs + 'px';
+        stage.style.transform = `scale(${stageScale})`;
+
+        const bottom = Hs - 224;
+        artScale = Math.max(0.4, Math.min(0.56, (bottom - 360) / 460));
+        artX = Dw + 20 - 1240 * artScale; artY = bottom - 830 * artScale;
+        artGroup.style.transform = `translate(${artX}px, ${artY}px) scale(${artScale})`;
+
+        const hl = document.getElementById('headlinePos');
+        hl.style.left = (20 - artX) / artScale + 'px';
+        hl.style.top = (134 - artY) / artScale + 'px';
+        document.getElementById('headline').style.fontSize = Math.min(54, Dw * 0.125) / artScale + 'px';
+      }
+    }
+    window.addEventListener('resize', layout);
+
+    function buildHeadline(lines) {
+      const h1 = document.getElementById('headline');
+      h1.innerHTML = lines.map((ln, idx) => `
+        <span class="hl-line ${idx === 1 ? 'accent-line' : ''}">
+          ${[...ln].map((ch) => `<span class="hl-ch">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('')}
+        </span>
+      `).join('');
+      h1.querySelectorAll('.hl-ch').forEach((el) => {
+        el.addEventListener('pointerenter', () => {
+          if (isBusy || reducedMotion) return;
+          gsap.fromTo(el, { y: -6 }, { y: 0, duration: 0.45, ease: 'elastic.out(1, 0.4)' });
+        });
+      });
+    }
+
+    function applyChapterContent(idx) {
+      const ch = CHAPTERS[idx];
+      document.documentElement.style.setProperty('--c1', ch.c1);
+      document.documentElement.style.setProperty('--c2', ch.c2);
+      document.documentElement.style.setProperty('--accent', ch.accent);
+      bgBase.style.background = `radial-gradient(115% 115% at 15% 8%, ${ch.c1} 0%, ${ch.c2} 85%)`;
+      document.documentElement.style.background = ch.c2;
+
+      document.getElementById('labelTag').textContent = ch.label;
+      document.getElementById('counterText').textContent = `0${idx + 1} / 05`;
+      document.getElementById('descText').textContent = ch.desc;
+      document.getElementById('demoBtnLabel').textContent = ch.demoLabel;
+      document.getElementById('stampTop').textContent = ch.stamp[0];
+      document.getElementById('stampBot').textContent = ch.stamp[1];
+      document.getElementById('lidChapter').textContent = ch.lidChapter;
+
+      const art = ch.artifact;
+      document.getElementById('artifactCard').innerHTML = `
+        <div class="art-kicker"><span>${art.kicker}</span><span>↗</span></div>
+        <div class="art-title">${art.title}</div>
+        <div class="art-bars">
+          ${art.bars.map((h, i) => `<div class="art-bar ${i >= art.bars.length - 2 ? 'hi' : ''}" style="height:${h}%;"></div>`).join('')}
+        </div>
+        <div class="art-foot"><span>${art.footL}</span><span style="color:var(--accent);">${art.footR}</span></div>
+      `;
+
+      buildHeadline(ch.lines);
+      document.getElementById('tinCavity').innerHTML = ch.cavityBadges.map((txt) => `<div class="mini-disc-in">${txt}</div>`).join('');
+
+      tokensLayer.innerHTML = ch.tokens.map((t, i) => {
+        const [x, y, w, h, isCircle] = TOKEN_POS[i];
+        return `
+          <div class="token-slot" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;">
+            <div class="f-layer" data-float="mint" data-idx="${i}">
+              <button class="token-btn ${isCircle ? 'circle' : ''} ${t.dark ? 'dark' : ''}" type="button"
+                onclick="openTokenPop(${idx}, ${i})" title="点击查看「${t.t}」详细证据">
+                ${isCircle ? '' : '<span class="token-dot" aria-hidden="true"></span>'}
+                <strong>${t.t}</strong><span>${t.s}</span>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+
+      selectorEl.querySelectorAll('.sel-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.querySelectorAll('.nav button').forEach((b) => {
+        const nav = b.dataset.nav;
+        b.classList.toggle('active', (nav === 'hire' && idx === 4) || (nav === 'cases' && idx < 4));
+      });
+    }
+
+    function playBurstIn(firstLoad = false) {
+      if (reducedMotion) return;
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.fromTo(tinLid, { x: -90, y: -16, rotation: firstLoad ? -20 : 0 }, { x: 0, y: 0, rotation: 0, duration: 0.44, ease: 'back.out(1.3)' }, 0);
+      tl.fromTo('#splashWrap', { clipPath: 'circle(0% at 92% 82%)', scale: 0.92 }, { clipPath: 'circle(150% at 92% 82%)', scale: 1, duration: 0.48 }, 0.03);
+
+      tokensLayer.querySelectorAll('.token-slot').forEach((el, i) => {
+        const [x, y, w, h] = TOKEN_POS[i];
+        tl.fromTo(el,
+          { x: MOUTH.x - (x + w / 2), y: MOUTH.y - (y + h / 2), scale: 0.3, opacity: 0 },
+          { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.42 + i * 0.02, ease: 'back.out(1.15)' },
+          0.05 + i * 0.02
+        );
+      });
+
+      tl.fromTo('#fruitSlot', { scale: 0.6, opacity: 0, y: 40 }, { scale: 1, opacity: 1, y: 0, duration: 0.4, ease: 'back.out(1.2)' }, 0.06);
+      tl.fromTo('.hl-ch', { yPercent: 105 }, { yPercent: 0, duration: 0.38, stagger: 0.018, ease: 'power3.out' }, 0.04);
+      tl.fromTo('#stickerWrap', { scale: 0, rotation: -60 }, { scale: 1, rotation: 0, duration: 0.38, ease: 'back.out(1.6)' }, 0.14);
+      tl.fromTo(['.desc-box', '#counterText'], { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 0.08);
+    }
+
+    function goTo(targetIdx) {
+      const next = (targetIdx + CHAPTERS.length) % CHAPTERS.length;
+      if (isBusy || next === cur) return;
+      if (reducedMotion) { cur = next; applyChapterContent(cur); return; }
+
+      isBusy = true;
+      const nextCh = CHAPTERS[next];
+      const pull = gsap.timeline({ defaults: { ease: 'power2.in' } });
+
+      tokensLayer.querySelectorAll('.token-slot').forEach((el, i) => {
+        const [x, y, w, h] = TOKEN_POS[i];
+        pull.to(el, { x: MOUTH.x - (x + w / 2), y: MOUTH.y - (y + h / 2), scale: 0.3, opacity: 0, duration: 0.18 }, (7 - i) * 0.01);
+      });
+      pull.to('#splashWrap', { clipPath: 'circle(0% at 92% 82%)', duration: 0.2 }, 0);
+      pull.to('#fruitSlot', { scale: 0.6, opacity: 0, duration: 0.18 }, 0);
+      pull.to('.hl-ch', { yPercent: -105, duration: 0.18, stagger: 0.008 }, 0);
+      pull.to('#stickerWrap', { scale: 0, duration: 0.16 }, 0);
+      pull.to(tinLid, { x: -90, y: -16, duration: 0.18, ease: 'power2.inOut' }, 0.03);
+
+      pull.add(() => {
+        const r = tinLid.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const maxR = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)) + 60;
+
+        bgFlood.style.background = `radial-gradient(115% 115% at 15% 8%, ${nextCh.c1} 0%, ${nextCh.c2} 85%)`;
+        gsap.fromTo(bgFlood,
+          { clipPath: `circle(0px at ${cx}px ${cy}px)` },
+          {
+            clipPath: `circle(${maxR}px at ${cx}px ${cy}px)`, duration: 0.38, ease: 'power2.inOut',
+            onComplete: () => {
+              bgBase.style.background = bgFlood.style.background;
+              gsap.set(bgFlood, { clipPath: `circle(0px at ${cx}px ${cy}px)` });
+            },
+          }
+        );
+
+        gsap.to(tinLid, {
+          rotation: 180, scale: 0.95, duration: 0.14, ease: 'power2.in',
+          onComplete: () => {
+            cur = next; applyChapterContent(cur); layout();
+            gsap.to(tinLid, {
+              rotation: 360, scale: 1, duration: 0.16, ease: 'power2.out',
+              onComplete: () => { gsap.set(tinLid, { rotation: 0 }); playBurstIn(false); isBusy = false; },
+            });
+          },
+        });
+      }, 0.2);
+    }
+
+    function stepChapter(d) { goTo(cur + d); }
+
+    tinLid.addEventListener('click', () => {
+      if (isBusy || reducedMotion) return;
+      gsap.fromTo(tinLid, { rotation: -4 }, { rotation: 0, duration: 0.65, ease: 'elastic.out(1.2, 0.3)' });
+      tokensLayer.querySelectorAll('.token-slot').forEach((el, i) => {
+        gsap.fromTo(el, { y: -14 - (i % 3) * 6 }, { y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)', delay: i * 0.015 });
+      });
+    });
+
+    let tx = 0, ty = 0, mx = 0, my = 0;
+    window.addEventListener('pointermove', (e) => {
+      tx = e.clientX / window.innerWidth - 0.5;
+      ty = e.clientY / window.innerHeight - 0.5;
+    });
+    function rafLoop(now) {
+      mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
+      const t = now * 0.001;
+      if (!reducedMotion) {
+        document.querySelectorAll('.p-layer').forEach((pl) => {
+          const d = Number(pl.dataset.depth || 0);
+          if (d !== 0) pl.style.transform = `translate3d(${(-mx * d * 1.4).toFixed(1)}px, ${(-my * d * 1.0).toFixed(1)}px, 0)`;
+        });
+        document.querySelectorAll('.f-layer').forEach((fl) => {
+          const kind = fl.dataset.float;
+          let amp = 2, rot = 1, phase = 0, spd = 0.55;
+          if (kind === 'mint') {
+            const i = Number(fl.dataset.idx || 0);
+            amp = 3.5 + (i % 3) * 1.5; rot = 1.8; phase = i * 1.7; spd = 0.6 + (i % 4) * 0.1;
+          } else if (kind === 'fruit') { amp = 4; rot = 1; phase = 1.2; spd = 0.45; }
+          else if (kind === 'sticker') { amp = 2; rot = 2; phase = 0.4; spd = 0.7; }
+          const a = t * spd + phase;
+          fl.style.transform = `translate3d(${(Math.cos(a * 0.8) * amp * 0.4).toFixed(1)}px, ${(Math.sin(a) * amp).toFixed(1)}px, 0) rotate(${(Math.sin(a * 0.7) * rot).toFixed(2)}deg)`;
+        });
+      }
+      requestAnimationFrame(rafLoop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (document.getElementById('tokenPopMask').classList.contains('open')) { if (e.key === 'Escape') closeTokenPop(); return; }
+      if (document.getElementById('drawerMask').classList.contains('open')) { if (e.key === 'Escape') closeDrawer(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') stepChapter(1);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') stepChapter(-1);
+    });
+
+    const tokenPopMask = document.getElementById('tokenPopMask');
+    function openTokenPop(chIdx, tokIdx) {
+      const ch = CHAPTERS[chIdx], tok = ch.tokens[tokIdx];
+      document.getElementById('tpKicker').textContent = `${ch.lidChapter} · 单项证据`;
+      document.getElementById('tpBody').innerHTML = `
+        <h3>${tok.title}</h3>
+        <div class="evidence-visual">
+          <div style="font-size:12px;font-weight:800;color:var(--accent);margin-bottom:4px;">规则 / 指标 / 证据</div>
+          <div style="font-weight:800;">${tok.metric}</div>
+        </div>
+        <p>${tok.detail}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <button class="pill-btn primary" style="height:40px;padding:0 18px;font-size:14px;" type="button" onclick="closeTokenPop(); openDrawer('${ch.id}')">打开完整交互演示 →</button>
+          <button class="pill-btn" style="height:40px;padding:0 18px;font-size:14px;" type="button" onclick="closeTokenPop()">关闭</button>
+        </div>`;
+      tokenPopMask.classList.add('open');
+    }
+    function closeTokenPop() { tokenPopMask.classList.remove('open'); }
+
+    let tt = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+    function copyText(txt, lbl) {
+      navigator.clipboard?.writeText(txt).then(() => showToast(`已复制${lbl}：${txt}`)).catch(() => showToast(`请手动复制：${txt}`));
+    }
+
+    function addToBag() {
+      const ch = CHAPTERS[cur];
+      const src = document.getElementById('addBagBtn').getBoundingClientRect();
+      const dst = document.getElementById('myBagBtn').getBoundingClientRect();
+      const chip = document.createElement('div');
+      chip.className = 'fly-chip'; chip.textContent = ch.selLabel;
+      chip.style.left = src.left + src.width / 2 - 24 + 'px';
+      chip.style.top = src.top + src.height / 2 - 24 + 'px';
+      document.body.appendChild(chip);
+
+      gsap.to(chip, { x: dst.left + dst.width / 2 - (src.left + src.width / 2), duration: 0.45, ease: 'power1.inOut' });
+      gsap.to(chip, { y: dst.top + dst.height / 2 - (src.top + src.height / 2), duration: 0.45, ease: 'back.in(1.1)' });
+      gsap.to(chip, {
+        scale: 0.35, duration: 0.45,
+        onComplete: () => {
+          chip.remove();
+          if (!bag.find((b) => b.id === ch.id)) bag.push(ch);
+          document.getElementById('bagCount').textContent = bag.length;
+          gsap.fromTo('#myBagBtn', { scale: 1.12 }, { scale: 1, duration: 0.38, ease: 'elastic.out(1, 0.4)' });
+          showToast(`已加入面试清单：${ch.lidChapter}`);
+        },
+      });
+    }
+
+    const mask = document.getElementById('drawerMask');
+    const dTitle = document.getElementById('drawerTitle');
+    const dBody = document.getElementById('drawerBody');
+    function closeDrawer() { mask.classList.remove('open'); }
+    function openCurrentDemo() { openDrawer(CHAPTERS[cur].id); }
+
+    function openBag() {
+      dTitle.textContent = `我的面试清单（${bag.length} 项）`;
+      dBody.innerHTML = `
+        <div class="panel">
+          ${bag.length === 0
+            ? '<p style="margin:0;color:var(--ink-soft);">尚未收藏亮点，可在首页点击「收藏亮点」加入重点经历，或直接打开一页简历总览。</p>'
+            : bag.map((b) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);"><strong>${b.lidChapter}</strong><button style="border:1px solid var(--line);border-radius:99px;padding:4px 12px;background:#fff;font-weight:700;" onclick="openDrawer('${b.id}')">看演示</button></div>`).join('')
+          }
+        </div>
+        <div class="panel" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <span><strong>郭涛</strong> · 18636381443 · 18636381443@163.com</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn" style="height:38px;padding:0 15px;font-size:13.5px;" onclick="copyText('18636381443','手机号')">复制电话</button>
+            <button class="pill-btn primary" style="height:38px;padding:0 15px;font-size:13.5px;" onclick="downloadResume()">下载简历 PDF</button>
+          </div>
+        </div>`;
+      mask.classList.add('open');
+    }
+
+    function openDrawer(type) {
+      if (type === 'overview') {
+        dTitle.textContent = '郭涛 · 一页简历总览';
+        dBody.innerHTML = `
+          <div class="panel" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+            <div>
+              <strong style="font-size:1.12rem;">郭涛 · 22岁 · 现居杭州（可立即到岗）</strong>
+              <div style="font-size:14px;color:var(--ink-soft);margin-top:3px;">18636381443 ｜ 18636381443@163.com ｜ 双休 · 五险一金</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="pill-btn" style="height:38px;padding:0 14px;font-size:13.5px;" onclick="copyText('18636381443','手机号')">复制电话</button>
+              <button class="pill-btn" style="height:38px;padding:0 14px;font-size:13.5px;" onclick="copyText('18636381443@163.com','邮箱')">复制邮箱</button>
+              <button class="pill-btn primary" style="height:38px;padding:0 15px;font-size:13.5px;" onclick="downloadResume()">下载简历 PDF</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h4 style="margin:0 0 6px;">教育背景</h4>
+            <strong>上海立信会计金融学院 · 金融学（全日制本科）｜2022.09 — 2026.06/07</strong>
+            <p style="margin:4px 0 0;font-size:14px;color:var(--ink-soft);">相关课程：统计学、计量经济学、数据分析 ｜ 证书与语言：计算机二级、英语读写良好</p>
+          </div>
+
+          <div class="panel">
+            <h4 style="margin:0 0 8px;">技能与资质（按真实熟练度分级）</h4>
+            <div class="skill-row">
+              <span class="sk-tag pro">熟练 · Excel（SUMPRODUCT/VLOOKUP/透视表/多表汇总）</span>
+              <span class="sk-tag pro">熟练 · 美团/点评商家后台</span>
+              <span class="sk-tag pro">熟练 · 活动策划与复盘</span>
+              <span class="sk-tag pro">熟练 · 平台申诉与异常排查</span>
+              <span class="sk-tag pro">熟练 · PS 修图 / 秀米排版 / AI 工具</span>
+              <span class="sk-tag good">掌握 · SQL / Python 基础</span>
+              <span class="sk-tag good">掌握 · 商业化福利框架 / Xmind</span>
+              <span class="sk-tag">了解 · 信息流投放 / 剪映 / SPSS</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h4 style="margin:0 0 10px;">工作与项目经历</h4>
+            <p style="margin:0 0 8px;"><strong>2026.09—2026.12｜美团/点评多门店花店（7家店） · 店铺运营（代运营）</strong><br/>负责跨合肥、天津、珠海多门店商品上架、SKU 拆合、档期满减配置、库存配送设置、Excel 曝光降序去重周报与平台申诉。</p>
+            <p style="margin:0 0 8px;"><strong>2026.07—2026.09｜深圳尚米网络技术有限公司杭州分公司 · 游戏策划/商业化运营</strong><br/>参与折扣/免费版手游运营：独立策划周末限时活动（周末单日流水较其他运营日高 40%+），输出 2 套商业化方案，闲鱼拦截 BUG 刷代金券。</p>
+            <p style="margin:0 0 8px;"><strong>2025.03—2025.06｜FlashFund 智能供应链金融平台 · 第一负责人</strong><br/>访谈 5 家企业财务负责人、撰写 10 页调研报告、对比 3 个同类平台，带队晋级中国国际大学生创新大赛复赛。</p>
+            <p style="margin:0;"><strong>2023.06/12（起始待确认）—2025.06｜振鹭传统文化社 · 社长</strong><br/>收集 50+ 有效问卷优化汉服体验宣发，招新同比 +30%（完成率 110%），落地 3 场活动 200+ 人次；公众号 6 期单篇最高 800+、粉丝 +40%。</p>
+          </div>`;
+      } else if (type === 'flower') {
+        dTitle.textContent = '💐 花艺多门店代运营 · 规则与数据清洗演示';
+        dBody.innerHTML = `
+          <div class="panel">
+            <div class="panel-top">
+              <h4>Excel 多门店周报去重前后对比</h4>
+              <span class="badge-note">结构示例 · 具体单量与省时待确认</span>
+            </div>
+            <p style="margin:0 0 10px;font-size:14px;color:var(--ink-soft);">
+              <strong>去重规则与个人动作：</strong>① 按曝光降序去重，避免同商品重复计入曝光；② 单独筛选夜间异常时段单；③ 将地推单与退款单归并统计，避免虚高或误判自然转化率；④ 定位高曝光低点击商品重写卖点/换主图。
+            </p>
+            <div class="seg" style="margin-bottom:10px;">
+              <button class="active" type="button" onclick="swFlower('raw', this)">清洗前（原始导出）</button>
+              <button type="button" onclick="swFlower('clean', this)">清洗后（周报诊断）</button>
+            </div>
+            <div id="flTbl"></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel"><strong>大 / 小规格拆分计价</strong><p style="margin:6px 0 0;font-size:14px;color:var(--ink-soft);">规则：按花材枝数/尺寸分开标价，避免门店实物与线上规格错位导致错价退款。</p></div>
+            <div class="panel"><strong>同款异色合并统计</strong><p style="margin:6px 0 0;font-size:14px;color:var(--ink-soft);">规则：同款玫瑰多色合并在同一商品下承接权重，减少重复铺货。</p></div>
+          </div>`;
+        swFlower('raw');
+      } else if (type === 'game') {
+        dTitle.textContent = '🎮 手游商业化运营 · 真实战绩与机制演示';
+        dBody.innerHTML = `
+          <div class="panel">
+            <div class="panel-top">
+              <h4>真实战绩：周末限时活动单日流水 +40%+</h4>
+              <span class="badge-note">具体日期与流水绝对值待补充</span>
+            </div>
+            <p style="margin:0;font-size:14.5px;line-height:1.6;">
+              <strong>统计口径：</strong>活动期间「周末单日流水」对比同产品「其他常规运营日单日流水」高出 40% 以上。<br/>
+              <strong>个人贡献：</strong>独立完成活动选题、规则设计、对接厂商完成配置、上线后流水监控与复盘输出。
+            </p>
+          </div>
+          <div class="panel">
+            <div class="panel-top">
+              <h4>0.05折 / 0.1折 / 免费版 机制结构模拟器</h4>
+              <span class="badge-note">机制演示 · 非真实公司流水</span>
+            </div>
+            <div class="seg" style="margin-bottom:10px;">
+              <button class="active" type="button" onclick="setGV('0.05', this)">0.05折</button>
+              <button type="button" onclick="setGV('0.1', this)">0.1折</button>
+              <button type="button" onclick="setGV('free', this)">免费版</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <strong>模拟面额：<span id="gvFace">¥648</span></strong>
+              <input id="gvSlider" type="range" min="0" max="4" value="4" style="flex:1;accent-color:var(--accent);" oninput="updGV()" />
+            </div>
+            <div class="grid-3" id="gvOut"></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel"><strong>真实事件 · 闲鱼拦 BUG 刷券</strong><p style="margin:6px 0 0;font-size:14px;color:var(--ink-soft);">新游上线当天通过闲鱼巡检发现卖家利用 BUG 刷取无限代金券线索 → 同步厂商堵漏 → 减少资源损耗。</p></div>
+            <div class="panel"><strong>真实事件 · 奖励漏发处置</strong><p style="margin:6px 0 0;font-size:14px;color:var(--ink-soft);">联动厂商制定补发方案并发布公告引导玩家正常游玩，控制负面反馈扩散。</p></div>
+          </div>`;
+        window._gv = '0.05'; updGV();
+      } else if (type === 'club') {
+        dTitle.textContent = '🏮 振鹭传统文化社 · 调研与内容增长';
+        dBody.innerHTML = `
+          <div class="panel"><span class="badge-note">任期核对：两份已有材料结束时间均为 2025.06（非 2026.06），起始月份 2023.06 / 2023.12 待你确认</span></div>
+          <div class="grid-3" style="margin-top:0;">
+            <div class="panel"><strong>01 · 问卷调研</strong><p style="margin:6px 0 0;font-size:14px;color:var(--ink-soft);">收回 50+ 有效问卷，确定主打汉服体验，调整宣发与现场互动。</p></div>
+            <div class="panel"><strong>02 · 招新与活动</strong><p style="margin:6px 0 0;font-size:14px;color:var(--ink-soft);">新成员同比 +30%（完成率 110%），统筹 3 场线下活动累计 200+ 人次。</p></div>
+            <div class="panel"><strong>03 · 公众号 6 期</strong><p style="margin:6px 0 0;font-size:14px;color:var(--ink-soft);">独立选题文案秀米排版 6 期，单篇最高 800+ 阅读，粉丝增长 40%。</p></div>
+          </div>`;
+      } else if (type === 'project') {
+        dTitle.textContent = '📊 FlashFund 国赛项目 & 四步 SOP';
+        dBody.innerHTML = `
+          <div class="panel">
+            <strong>FlashFund 智能供应链金融平台（2025.03—2025.06｜第一负责人）</strong>
+            <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink-soft);">实地访谈 5 家企业财务负责人 → 独立撰写 10 页行业调研报告 → 横向对比 3 个同类平台产品与费率 → 统筹跨专业团队晋级中国国际大学生创新大赛复赛。</p>
+          </div>
+          <div class="grid-2">
+            <div class="panel"><strong>01 · JD 能力拆解</strong><p style="margin:4px 0 0;font-size:14px;color:var(--ink-soft);">对齐岗位高频能力域与真实经历。</p></div>
+            <div class="panel"><strong>02 · STAR 采访补信息</strong><p style="margin:4px 0 0;font-size:14px;color:var(--ink-soft);">深挖动作、方法与可核实的结果。</p></div>
+            <div class="panel"><strong>03 · 真实压行改写</strong><p style="margin:4px 0 0;font-size:14px;color:var(--ink-soft);">每条 40 字内，不夸大不编造。</p></div>
+            <div class="panel"><strong>04 · 招聘方视角检查</strong><p style="margin:4px 0 0;font-size:14px;color:var(--ink-soft);">统一名称时间线，核对存疑项。</p></div>
+          </div>`;
+      } else if (type === 'skills' || type === 'hire') {
+        openDrawer('overview');
+        return;
+      }
+      mask.classList.add('open');
+    }
+
+    function swFlower(mode, btn) {
+      if (btn) { btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.remove('active')); btn.classList.add('active'); }
+      document.getElementById('flTbl').innerHTML = mode === 'raw'
+        ? `<table class="mini-tbl"><thead><tr><th>门店(脱敏)</th><th>商品</th><th>曝光(示例)</th><th>状态备注</th></tr></thead><tbody>
+            <tr class="dup"><td>合肥-门店A</td><td>碎冰蓝花束(大)</td><td>示例 3,240</td><td>重复导出行（待去重）</td></tr>
+            <tr class="warn"><td>合肥-门店A</td><td>碎冰蓝花束(大)</td><td>示例 3,240</td><td>高曝光未转化</td></tr>
+            <tr class="dup"><td>天津-门店B</td><td>粉雪山玫瑰</td><td>示例 1,890</td><td>夜间异常时段单</td></tr>
+            <tr class="warn"><td>珠海-门店C</td><td>开业花篮</td><td>示例 980</td><td>含地推/退款未归并</td></tr>
+          </tbody></table>`
+        : `<table class="mini-tbl"><thead><tr><th>门店(脱敏)</th><th>商品</th><th>去重规则应用</th><th>真实执行动作</th></tr></thead><tbody>
+            <tr class="ok"><td>合肥-门店A</td><td>碎冰蓝花束(大)</td><td>曝光降序去重</td><td>重写卖点 + PS 换主图</td></tr>
+            <tr class="ok"><td>天津-门店B</td><td>粉雪山玫瑰</td><td>筛选夜间异常单</td><td>按门店分设库存与配送时段</td></tr>
+            <tr class="ok"><td>珠海-门店C</td><td>开业花篮</td><td>地推与退款归并</td><td>走平台申诉 + 门店核责</td></tr>
+          </tbody></table>`;
+    }
+
+    const G_TIERS = [6, 30, 98, 328, 648];
+    function setGV(v, btn) {
+      window._gv = v;
+      btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      updGV();
+    }
+    function updGV() {
+      const f = G_TIERS[Number(document.getElementById('gvSlider').value)];
+      document.getElementById('gvFace').textContent = `¥${f}`;
+      const v = window._gv || '0.05';
+      const pay = v === '0.05' ? `¥${(f * 0.005).toFixed(2)}` : v === '0.1' ? `¥${(f * 0.01).toFixed(2)}` : '¥0(送券)';
+      const mech = v === '0.05' ? '高倍率折扣+累充' : v === '0.1' ? '礼包+阶段代金券' : '活跃领券撬转化';
+      const risk = v === 'free' ? '严防无限领券BUG' : '首充/日限锁节奏';
+      document.getElementById('gvOut').innerHTML = `
+        <div class="stat-mini"><strong>${pay}</strong><span>机制示例实付</span></div>
+        <div class="stat-mini"><strong style="font-size:14.5px;">${mech}</strong><span>福利结构</span></div>
+        <div class="stat-mini"><strong style="font-size:14.5px;">${risk}</strong><span>风控重点</span></div>`;
+    }
+
+    async function downloadResume() {
+      try {
+        const res = await fetch('assets/resume.pdf', { method: 'HEAD' });
+        if (res.ok) {
+          const a = document.createElement('a'); a.href = 'assets/resume.pdf'; a.download = '郭涛_简历.pdf';
+          document.body.appendChild(a); a.click(); a.remove();
+          showToast('正在下载：郭涛_简历.pdf'); return;
+        }
+      } catch {}
+      showToast('请将最终 PDF 放入 assets/resume.pdf 后即可直接下载');
+    }
+
+    applyChapterContent(0);
+    layout();
+    playBurstIn(true);
+    requestAnimationFrame(rafLoop);
+  </script>
+</body>
+</html>
